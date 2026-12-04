@@ -12,7 +12,7 @@ import { Patient } from '../../models/patient.model';
     <div class="container my-4">
       <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
         <div>
-          <h2 className="text-primary fw-bold mb-1">
+          <h2 class="text-primary fw-bold mb-1">
             <i class="bi bi-person-lines-fill me-2"></i>Gestión de Pacientes
           </h2>
           <p class="text-muted mb-0">Microservicio conectado a BD Cloud y Productor de Eventos Kafka/RabbitMQ</p>
@@ -144,7 +144,7 @@ export class PatientsComponent implements OnInit {
     this.loading = true;
     this.patientService.getPatients().subscribe({
       next: (res) => {
-        this.patients = res.data || [];
+        this.patients = res?.data || [];
         this.loading = false;
       },
       error: (err) => {

@@ -1,0 +1,53 @@
+========================================================
+COMO LEVANTAR EL PROYECTO (DOCKER + BACKEND + FRONTEND)
+========================================================
+
+REQUISITOS PREVIOS:
+- Docker Desktop abierto y corriendo
+- Java 21
+- Node.js (v18 o superior)
+
+--------------------------------------------------------
+1. DESCARGAR LOS REPOSITORIOS
+--------------------------------------------------------
+mkdir proyecto-hospital
+cd proyecto-hospital
+
+git clone https://github.com/Benjamin-Negrete/backendCloudeEp3.git backend
+git clone https://github.com/Benjamin-Negrete/frontCloudeEp3.git frontend
+
+--------------------------------------------------------
+2. LEVANTAR DOCKER (KAFKA, RABBITMQ, MYSQL, KAFKA-UI)
+--------------------------------------------------------
+cd backend
+docker compose up -d
+
+(Esperar ~30 segundos a que inicien los contenedores)
+
+--------------------------------------------------------
+3. LEVANTAR EL BACKEND (ABRIR 3 TERMINALES EN "backend")
+--------------------------------------------------------
+Terminal 1 (Pacientes - puerto 8080):
+.\mvnw.cmd spring-boot:run -pl patient-service
+
+Terminal 2 (Admin Kafka/RabbitMQ - puerto 8081):
+.\mvnw.cmd spring-boot:run -pl admin-service
+
+Terminal 3 (Analitica - puerto 8082):
+.\mvnw.cmd spring-boot:run -pl analytics-service
+
+--------------------------------------------------------
+4. ABRIR EL FRONTEND (ABRIR 1 TERMINAL EN "frontend")
+--------------------------------------------------------
+cd frontend
+npm install
+npm start
+
+--------------------------------------------------------
+5. DONDE ABRIR EN EL NAVEGADOR
+--------------------------------------------------------
+- Frontend (Angular): http://localhost:4200
+- Kafka-UI:           http://localhost:8090
+- RabbitMQ:           http://localhost:15672 (user: guest / pass: guest)
+- Swagger Pacientes:  http://localhost:8080/doc/swagger-ui.html
+========================================================

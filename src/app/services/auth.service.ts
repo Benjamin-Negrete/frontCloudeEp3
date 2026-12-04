@@ -14,6 +14,20 @@ export class AuthService {
 
   constructor() {}
 
+  private createDevJwt(): string {
+    const toBase64Url = (obj: object) =>
+      btoa(JSON.stringify(obj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const header = toBase64Url({ alg: 'HS256', typ: 'JWT' });
+    const payload = toBase64Url({
+      sub: 'dev-user-id',
+      'cognito:username': 'admin@hospital.cl',
+      'cognito:groups': ['USER', 'ADMIN'],
+      iss: this.authority,
+      exp: Math.floor(Date.now() / 1000) + 86400
+    });
+    return `${header}.${payload}.dev-signature`;
+  }
+
   private checkAuth(): boolean {
     const data = sessionStorage.getItem(this.storageKey) || localStorage.getItem(this.storageKey);
     if (data) return true;
@@ -31,7 +45,7 @@ export class AuthService {
         console.error('Error parseando token OIDC', e);
       }
     }
-    return localStorage.getItem('dev_auth_token') || 'mock-dev-jwt-token';
+    return localStorage.getItem('dev_auth_token') || this.createDevJwt();
   }
 
   public getUserEmail(): string {
@@ -48,12 +62,7 @@ export class AuthService {
   }
 
   public login(): void {
-    // Si se desea redirigir a Cognito Hosted UI:
-    // const cognitoUrl = `${this.authority}/login?client_id=${this.clientId}&response_type=code&scope=phone+openid+email&redirect_uri=${encodeURIComponent(window.location.origin)}`;
-    // window.location.href = cognitoUrl;
-    
-    // Login local para pruebas directas
-    localStorage.setItem('dev_auth_token', 'mock-dev-jwt-token');
+    localStorage.setItem('dev_auth_token', this.createDevJwt());
     localStorage.setItem('dev_user_email', 'admin@hospital.cl');
     this.authState.next(true);
   }
