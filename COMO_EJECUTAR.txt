@@ -1,9 +1,10 @@
 ========================================================
-COMO LEVANTAR EL PROYECTO (DOCKER + BACKEND + FRONTEND)
+COMO LEVANTAR EL PROYECTO - EXAMEN FINAL (EFT DSY1107)
+Hospital Cloud Native (Spring Boot + Angular 19 + Kafka + RabbitMQ)
 ========================================================
 
 REQUISITOS PREVIOS:
-- Docker Desktop abierto y corriendo
+- Docker Desktop abierto y corriendo (minimo 4 GB RAM libres)
 - Java 21
 - Node.js (v18 o superior)
 
@@ -17,24 +18,27 @@ git clone https://github.com/Benjamin-Negrete/backendCloudeEp3.git backend
 git clone https://github.com/Benjamin-Negrete/frontCloudeEp3.git frontend
 
 --------------------------------------------------------
-2. LEVANTAR DOCKER (KAFKA, RABBITMQ, MYSQL, KAFKA-UI)
+2. LEVANTAR DOCKER (3 ZOOKEEPER, 3 BROKERS KAFKA, 2 RABBITMQ CLUSTER, MYSQL, KAFKA-UI)
 --------------------------------------------------------
 cd backend
 docker compose up -d
 
-(Esperar ~30 segundos a que inicien los contenedores)
+(Esperar ~40 segundos a que el quorum ZooKeeper y el cluster RabbitMQ inicien)
 
 --------------------------------------------------------
 3. LEVANTAR EL BACKEND (ABRIR 3 TERMINALES EN "backend")
 --------------------------------------------------------
-Terminal 1 (Pacientes - puerto 8080):
+Terminal 1 (Pacientes + Atenciones - puerto 8080):
 .\mvnw.cmd spring-boot:run -pl patient-service
 
-Terminal 2 (Admin Kafka/RabbitMQ - puerto 8081):
+Terminal 2 (Admin Kafka y RabbitMQ - puerto 8081):
 .\mvnw.cmd spring-boot:run -pl admin-service
 
-Terminal 3 (Analitica - puerto 8082):
+Terminal 3 (Analitica, KPIs, Auditoria y Consumidores - puerto 8082):
 .\mvnw.cmd spring-boot:run -pl analytics-service
+
+Para ejecutar todas las pruebas unitarias:
+.\mvnw.cmd test
 
 --------------------------------------------------------
 4. ABRIR EL FRONTEND (ABRIR 1 TERMINAL EN "frontend")
@@ -44,10 +48,13 @@ npm install
 npm start
 
 --------------------------------------------------------
-5. DONDE ABRIR EN EL NAVEGADOR
+5. DONDE ABRIR EN EL NAVEGADOR (DEMOSTRACION / VIDEO EFT)
 --------------------------------------------------------
 - Frontend (Angular): http://localhost:4200
+  * Pantallas: Login (Roles), Inicio, Pacientes, Atenciones, KPIs/Streaming, Auditoria, Admin Kafka/RabbitMQ
 - Kafka-UI:           http://localhost:8090
-- RabbitMQ:           http://localhost:15672 (user: guest / pass: guest)
+  * 3 Brokers activos + 2 topicos (3 particiones / 3 replicas) + Consumer Groups
+- RabbitMQ Cluster:   http://localhost:15672 (user: guest / pass: guest)
+  * 2 Nodos unidos en cluster + 3 colas + 3 DLQs + Exchanges Direct y Topic
 - Swagger Pacientes:  http://localhost:8080/doc/swagger-ui.html
 ========================================================

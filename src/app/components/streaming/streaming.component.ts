@@ -143,8 +143,11 @@ import { AnalyticsStats, PatientStreamEvent, KafkaTopic } from '../../models/pat
                   </select>
                 </div>
               </div>
-              <button class="btn btn-warning w-100 fw-semibold text-dark shadow-sm" (click)="simulateEvent()" [disabled]="simulating">
+              <button class="btn btn-warning w-100 fw-semibold text-dark shadow-sm mb-2" (click)="simulateEvent()" [disabled]="simulating">
                 {{ simulating ? 'Transmitiendo a Kafka...' : 'Disparar Evento a Kafka' }}
+              </button>
+              <button class="btn btn-outline-danger btn-sm w-100 fw-semibold" (click)="simulateDlq()">
+                <i class="bi bi-exclamation-triangle me-1"></i>Simular Mensaje Fallido a DLQ (RabbitMQ)
               </button>
             </div>
           </div>
@@ -264,6 +267,16 @@ export class StreamingComponent implements OnInit, OnDestroy {
         this.notification = 'Error simulando evento: ' + err.message;
         this.simulating = false;
       }
+    });
+  }
+
+  public simulateDlq(): void {
+    this.streamingService.simulateDlq().subscribe({
+      next: (res) => {
+        this.notification = res.message || 'Mensaje inválido enviado a RabbitMQ para desvío automático a DLQ';
+        setTimeout(() => this.loadAll(), 1500);
+      },
+      error: (err) => this.notification = 'Error simulando DLQ: ' + err.message
     });
   }
 }

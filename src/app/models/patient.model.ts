@@ -8,6 +8,18 @@ export interface Patient {
   email: string;
 }
 
+export interface Appointment {
+  id?: number;
+  patientRut: string;
+  patientName: string;
+  specialty: string;
+  status?: 'AGENDADA' | 'CONFIRMADA' | 'EN_ATENCION' | 'COMPLETADA' | 'CANCELADA';
+  priority: 'NORMAL' | 'MEDIA' | 'ALTA';
+  createdAt?: string;
+  completedAt?: string;
+  leadTimeMinutes?: number;
+}
+
 export interface ApiResponse<T> {
   status: boolean;
   code: number;
@@ -21,7 +33,11 @@ export interface AnalyticsStats {
   totalPatientsRegistered: number;
   totalPatientsUpdated: number;
   totalMetricsReceived: number;
+  totalAppointmentsCreated?: number;
+  totalAppointmentsCompleted?: number;
+  rabbitMqDlqCount?: number;
   departmentCounts: { [key: string]: number };
+  statusCounts?: { [key: string]: number };
 }
 
 export interface PatientStreamEvent {
@@ -34,6 +50,15 @@ export interface PatientStreamEvent {
   timestamp: string;
   source: string;
   traceId: string;
+}
+
+export interface AuditEntry {
+  traceId: string;
+  action: string;
+  entity: string;
+  actor: string;
+  channel: string;
+  timestamp: string;
 }
 
 export interface KafkaTopic {

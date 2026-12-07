@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
+export type UserRole = 'ADMIN' | 'OPERATOR' | 'USER';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -14,14 +16,15 @@ export class AuthService {
 
   constructor() {}
 
-  private createDevJwt(): string {
+  private createDevJwt(role: UserRole = 'ADMIN', email: string = 'admin@hospital.cl'): string {
     const toBase64Url = (obj: object) =>
       btoa(JSON.stringify(obj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     const header = toBase64Url({ alg: 'HS256', typ: 'JWT' });
     const payload = toBase64Url({
-      sub: 'dev-user-id',
-      'cognito:username': 'admin@hospital.cl',
-      'cognito:groups': ['USER', 'ADMIN'],
+      sub: 'user-' + role.toLowerCase(),
+      'cognito:username': email,
+      'cognito:groups': [role],
+      roles: [role],
       iss: this.authority,
       exp: Math.floor(Date.now() / 1000) + 86400
     });
@@ -31,8 +34,7 @@ export class AuthService {
   private checkAuth(): boolean {
     const data = sessionStorage.getItem(this.storageKey) || localStorage.getItem(this.storageKey);
     if (data) return true;
-    const devToken = localStorage.getItem('dev_auth_token');
-    return !!devToken;
+    return !!localStorage.getItem('dev_auth_token');
   }
 
   public getToken(): string | null {
@@ -45,7 +47,7 @@ export class AuthService {
         console.error('Error parseando token OIDC', e);
       }
     }
-    return localStorage.getItem('dev_auth_token') || this.createDevJwt();
+    return localStorage.getItem('dev_auth_token') || this.createDevJwt(this.getRole(), this.getUserEmail());
   }
 
   public getUserEmail(): string {
@@ -54,17 +56,28 @@ export class AuthService {
       try {
         const parsed = JSON.parse(data);
         return parsed.profile?.email || parsed.profile?.['cognito:username'] || 'usuario@hospital.cl';
-      } catch (e) {
+      } catch {
         return 'usuario@hospital.cl';
       }
     }
     return localStorage.getItem('dev_user_email') || 'admin@hospital.cl';
   }
 
-  public login(): void {
-    localStorage.setItem('dev_auth_token', this.createDevJwt());
-    localStorage.setItem('dev_user_email', 'admin@hospital.cl');
+  public getRole(): UserRole {
+    return (localStorage.getItem('dev_user_role') as UserRole) || 'ADMIN';
+  }
+
+  public login(role: UserRole = 'ADMIN', email?: string): void {
+    const userEmail = email || `${role.toLowerCase()}@hospital.cl`;
+    localStorage.setItem('dev_auth_token', this.createDevJwt(role, userEmail));
+    localStorage.setItem('dev_user_email', userEmail);
+    localStorage.setItem('dev_user_role', role);
     this.authState.next(true);
+  }
+
+  public loginWithHostedIdaas(): void {
+    const url = `${this.authority}/login?client_id=${this.clientId}&response_type=code&scope=phone+openid+email&redirect_uri=${encodeURIComponent(window.location.origin)}`;
+    window.location.href = url;
   }
 
   public logout(): void {
@@ -72,6 +85,7 @@ export class AuthService {
     localStorage.removeItem(this.storageKey);
     localStorage.removeItem('dev_auth_token');
     localStorage.removeItem('dev_user_email');
+    localStorage.removeItem('dev_user_role');
     this.authState.next(false);
   }
 }
