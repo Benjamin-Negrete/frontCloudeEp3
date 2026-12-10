@@ -67,3 +67,13 @@ export interface KafkaTopic {
   replicationFactor: number;
   isInternal: boolean;
 }
+
+export interface MedicalServiceItem {
+  id?: number;
+  name: string;
+  specialtyCode: string;
+  description: string;
+  price: number;
+  availableSlots: number;
+  active?: boolean;
+}

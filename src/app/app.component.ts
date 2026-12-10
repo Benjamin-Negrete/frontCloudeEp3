@@ -18,7 +18,8 @@ import { AuthService, UserRole } from './services/auth.service';
           <a class="nav-link px-2" routerLink="/dashboard" routerLinkActive="active text-white fw-bold">Inicio</a>
           <a class="nav-link px-2" routerLink="/patients" routerLinkActive="active text-white fw-bold">Pacientes</a>
           <a class="nav-link px-2" routerLink="/appointments" routerLinkActive="active text-white fw-bold">Atenciones</a>
-          <a class="nav-link px-2" routerLink="/streaming" routerLinkActive="active text-white fw-bold">KPIs & Streaming</a>
+          <a class="nav-link px-2" routerLink="/catalog" routerLinkActive="active text-white fw-bold">Catálogo</a>
+          <a *ngIf="role === 'ADMIN' || role === 'OPERATOR'" class="nav-link px-2" routerLink="/streaming" routerLinkActive="active text-white fw-bold">KPIs & Streaming</a>
           <a *ngIf="role === 'ADMIN'" class="nav-link px-2" routerLink="/audit" routerLinkActive="active text-white fw-bold">Auditoría</a>
           <a *ngIf="role === 'ADMIN'" class="nav-link px-2" routerLink="/admin-messaging" routerLinkActive="active text-white fw-bold">Admin Kafka/RabbitMQ</a>
         </div>
